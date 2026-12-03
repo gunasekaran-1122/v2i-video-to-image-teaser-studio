@@ -1,0 +1,36 @@
+import { Link, NavLink, Outlet } from "react-router-dom";
+import { useAuth } from "../auth.jsx";
+import Avatar from "./Avatar.jsx";
+import Brand from "./Brand.jsx";
+
+export default function Layout() {
+  const { user, logout } = useAuth();
+  const link = ({ isActive }) => (isActive ? "on" : "");
+  return (
+    <div className="app">
+      <nav className="side" aria-label="Main">
+        <Link to="/" className="side-brand" aria-label="V2I Teaser Studio dashboard">
+          <Brand dark size={40} />
+        </Link>
+        <NavLink to="/" end className={link}>Dashboard</NavLink>
+        <NavLink to="/projects" className={link}>Projects</NavLink>
+        <NavLink to="/videos" className={link}>Videos</NavLink>
+        <NavLink to="/teasers" className={link}>Teasers</NavLink>
+        <NavLink to="/jobs" className={link}>Jobs</NavLink>
+      </nav>
+      <div className="main">
+        <div className="userbar">
+          <Link className="user-chip" to="/profile" aria-label="Open your profile">
+            <Avatar user={user} size={34} />
+            <span className="user-chip-text">
+              <b>{user.full_name}</b>
+              <small>View profile</small>
+            </span>
+          </Link>
+          <button className="btn o sm" onClick={logout}>Sign out</button>
+        </div>
+        <Outlet />
+      </div>
+    </div>
+  );
+}
