@@ -1,0 +1,30 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+env/
+*.egg-info/
+
+# Test / tool caches
+.pytest_cache/
+.coverage
+htmlcov/
+.mypy_cache/
+.ruff_cache/
+
+# Secrets
+.env
+.env.*
+!.env.example
+
+# Uploaded / generated media (avatars, frames, images, products, videos)
+storage/*
+!storage/.gitkeep
+
+# Local data
+*.db
+*.sqlite3
+dump.rdb
+celerybeat-schedule*
+*.log
