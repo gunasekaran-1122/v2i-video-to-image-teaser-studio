@@ -150,6 +150,64 @@ export const api = {
   deletePhoto: () => request("/users/me/photo", { method: "DELETE" }),
   avatarBlob: () => request("/users/me/photo", { blob: true }),
 
+  // Admin — user management
+  adminUsers: (params = {}) => {
+    const query = new URLSearchParams();
+    Object.entries(params).forEach(([key, value]) => {
+      if (value !== undefined && value !== null && value !== "") query.set(key, value);
+    });
+    const qs = query.toString();
+    return request(`/admin/users${qs ? `?${qs}` : ""}`);
+  },
+  adminUpdateUser: (id, p) => request(`/admin/users/${id}`, { method: "PATCH", json: p }),
+  adminSetUserActive: (id, isActive) => request(`/admin/users/${id}/status`, {
+    method: "PATCH",
+    json: { is_active: isActive },
+  }),
+  adminDeleteUser: (id) => request(`/admin/users/${id}`, { method: "DELETE" }),
+  adminUserPhoto: (id) => request(`/admin/users/${id}/photo`, { blob: true }),
+  adminCreateAdmin: (p) => request("/admin/users", { method: "POST", json: p }),
+
+  // Admin — storage
+  adminStorage: (params = {}) => {
+    const query = new URLSearchParams();
+    Object.entries(params).forEach(([key, value]) => {
+      if (value !== undefined && value !== null && value !== "") query.set(key, value);
+    });
+    const qs = query.toString();
+    return request(`/admin/storage${qs ? `?${qs}` : ""}`);
+  },
+  adminSetUploadLimit: (id, uploadLimitMb) => request(`/admin/storage/users/${id}`, {
+    method: "PATCH",
+    json: { upload_limit_mb: uploadLimitMb },
+  }),
+  adminOrphans: () => request("/admin/storage/orphans"),
+  adminCleanupOrphans: (keys) => request("/admin/storage/orphans/cleanup", {
+    method: "POST",
+    json: { keys },
+  }),
+
+  // Admin — job monitoring
+  adminJobs: (params = {}) => {
+    const query = new URLSearchParams();
+    Object.entries(params).forEach(([key, value]) => {
+      if (value !== undefined && value !== null && value !== "") query.set(key, value);
+    });
+    const qs = query.toString();
+    return request(`/admin/jobs${qs ? `?${qs}` : ""}`);
+  },
+  adminJob: (id) => request(`/admin/jobs/${id}`),
+  adminRetryJob: (id) => request(`/admin/jobs/${id}/retry`, { method: "POST" }),
+  adminCancelJob: (id) => request(`/admin/jobs/${id}/cancel`, { method: "POST" }),
+  adminMarkJobFailed: (id, reason) => request(`/admin/jobs/${id}/mark-failed`, {
+    method: "POST",
+    json: { reason },
+  }),
+
+  // Admin — analytics and audit
+  adminAnalytics: (days = 30) => request(`/admin/analytics?days=${days}`),
+  adminAuditLogs: (limit = 20) => request(`/admin/audit-logs?limit=${limit}`),
+
   // Application
   projects: () => request("/projects"),
   project: (id) => request(`/projects/${id}`),

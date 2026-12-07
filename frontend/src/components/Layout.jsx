@@ -6,6 +6,8 @@ import Brand from "./Brand.jsx";
 export default function Layout() {
   const { user, logout } = useAuth();
   const link = ({ isActive }) => (isActive ? "on" : "");
+  const isAdmin = user?.role?.name === "admin";
+
   return (
     <div className="app">
       <nav className="side" aria-label="Main">
@@ -17,6 +19,15 @@ export default function Layout() {
         <NavLink to="/videos" className={link}>Videos</NavLink>
         <NavLink to="/teasers" className={link}>Teasers</NavLink>
         <NavLink to="/jobs" className={link}>Jobs</NavLink>
+        {isAdmin && (
+          <>
+            <span className="side-section">Admin</span>
+            <NavLink to="/admin/analytics" className={link}>Analytics</NavLink>
+            <NavLink to="/admin/storage" className={link}>Storage</NavLink>
+            <NavLink to="/admin/jobs" className={link}>Job monitor</NavLink>
+            <NavLink to="/admin/users" className={link}>Users &amp; admins</NavLink>
+          </>
+        )}
       </nav>
       <div className="main">
         <div className="userbar">

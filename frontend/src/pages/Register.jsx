@@ -269,7 +269,7 @@ export default function Register() {
           <p className="auth-subtitle">
             We sent a 6-digit verification code to{" "}
             <b className="auth-inline-strong">{registeredEmail}</b>. Enter it below to
-            activate your account.
+            create and activate your account.
           </p>
 
           <form className="auth-form auth-otp-form" onSubmit={verifyCode} noValidate>
@@ -296,7 +296,7 @@ export default function Register() {
                   />
                 ))}
               </div>
-              <p className="auth-hint">The code expires after a short time and can be used only once.</p>
+              <p className="auth-hint">The code expires after 2 minutes and can be used only once.</p>
             </div>
 
             {otpError && (
@@ -338,7 +338,8 @@ export default function Register() {
         <span className="auth-eyebrow">Create account</span>
         <h1 className="auth-title">Start creating launch teasers</h1>
         <p className="auth-subtitle">
-          Set up your studio account. We will email you a one-time code to verify your address.
+          Set up your studio account. We will email you a one-time code to verify
+          your address. Your account is created after the code is verified.
         </p>
       </header>
 
@@ -437,7 +438,7 @@ export default function Register() {
         )}
 
         <button className="auth-btn" type="submit" disabled={busy}>
-          {busy ? <><span className="auth-spinner" /> Creating account…</> : <>Create account <ArrowRightIcon size={17} /></>}
+          {busy ? <><span className="auth-spinner" /> Sending code…</> : <>Create account <ArrowRightIcon size={17} /></>}
         </button>
         <p className="auth-terms">
           By creating an account you agree to keep your login details private and

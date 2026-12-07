@@ -14,6 +14,11 @@ import VideoDetail from "./pages/VideoDetail.jsx";
 import Teasers from "./pages/Teasers.jsx";
 import GenerationView from "./pages/GenerationView.jsx";
 import Jobs from "./pages/Jobs.jsx";
+import AdminUsers from "./pages/AdminUsers.jsx";
+import AdminStorage from "./pages/AdminStorage.jsx";
+import AdminJobs from "./pages/AdminJobs.jsx";
+import AdminAnalytics from "./pages/AdminAnalytics.jsx";
+import RequireAdmin from "./components/RequireAdmin.jsx";
 import LandingPage from "./pages/LandingPage.jsx";
 
 export default function App() {
@@ -37,6 +42,10 @@ export default function App() {
         <Route path="/teasers" element={<Teasers />} />
         <Route path="/teasers/:id" element={<GenerationView />} />
         <Route path="/jobs" element={<Jobs />} />
+        <Route path="/admin/analytics" element={<RequireAdmin><AdminAnalytics /></RequireAdmin>} />
+        <Route path="/admin/storage" element={<RequireAdmin><AdminStorage /></RequireAdmin>} />
+        <Route path="/admin/jobs" element={<RequireAdmin><AdminJobs /></RequireAdmin>} />
+        <Route path="/admin/users" element={<RequireAdmin><AdminUsers /></RequireAdmin>} />
       </Route>
       <Route path="*" element={<Navigate to={user ? "/" : "/login"} replace />} />
     </Routes>

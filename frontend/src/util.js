@@ -28,6 +28,35 @@ export function badgeDate(iso) {
 }
 export const fmtDate = (s) => (s ? new Date(s).toLocaleString() : "");
 
+export function fmtBytes(bytes) {
+  if (bytes === null || bytes === undefined || Number.isNaN(Number(bytes))) return "—";
+  const value = Math.max(0, Number(bytes));
+  if (value < 1024) return `${value} B`;
+  const units = ["KB", "MB", "GB", "TB"];
+  let size = value / 1024;
+  let unit = 0;
+  while (size >= 1024 && unit < units.length - 1) { size /= 1024; unit += 1; }
+  return `${size >= 100 ? size.toFixed(0) : size >= 10 ? size.toFixed(1) : size.toFixed(2)} ${units[unit]}`;
+}
+
+export function fmtDuration(seconds) {
+  if (seconds === null || seconds === undefined) return "—";
+  const total = Math.max(0, Math.round(Number(seconds)));
+  if (total < 60) return `${total}s`;
+  const minutes = Math.floor(total / 60);
+  const rest = total % 60;
+  if (minutes < 60) return rest ? `${minutes}m ${rest}s` : `${minutes}m`;
+  const hours = Math.floor(minutes / 60);
+  const mins = minutes % 60;
+  return mins ? `${hours}h ${mins}m` : `${hours}h`;
+}
+
+const SHORT_MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+export function fmtDay(iso) {
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso || "");
+  return match ? `${SHORT_MONTHS[+match[2] - 1] ?? "?"} ${+match[3]}` : "";
+}
+
 export function mix(hex, amount) {
   if (!isHex(hex)) return "#ffffff";
   const c = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
@@ -61,8 +90,6 @@ export function usePoll(fn, deps, { interval = 3000, until } = {}) {
 }
 
 // ---- colour helpers and the fixed brand palette (sampled from the design reference)
-export const BRAND = { bg: "#E4E4E4", brown: "#403734", orange: "#FE8A01", charcoal: "#38322F", black: "#111111" };
-
 export const PRESETS = [
   { name: "Light grey", hex: "#E4E4E4" }, { name: "Brown", hex: "#403734" }, { name: "Orange", hex: "#FE8A01" },
   { name: "Charcoal", hex: "#38322F" }, { name: "Black", hex: "#111111" }, { name: "Navy", hex: "#153A62" },

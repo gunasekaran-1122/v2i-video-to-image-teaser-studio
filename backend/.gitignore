@@ -1,30 +1,12 @@
-# Python
+.env
 __pycache__/
 *.py[cod]
-.venv/
-venv/
-env/
-*.egg-info/
-
-# Test / tool caches
 .pytest_cache/
+.ruff_cache/
+.venv/
 .coverage
 htmlcov/
-.mypy_cache/
-.ruff_cache/
-
-# Secrets
-.env
-.env.*
-!.env.example
-
-# Uploaded / generated media (avatars, frames, images, products, videos)
 storage/*
 !storage/.gitkeep
+alembic.ini
 
-# Local data
-*.db
-*.sqlite3
-dump.rdb
-celerybeat-schedule*
-*.log

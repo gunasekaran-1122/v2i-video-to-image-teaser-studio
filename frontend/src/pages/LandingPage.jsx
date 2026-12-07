@@ -91,6 +91,10 @@ function Watch() {
 }
 
 /* ------------------------------------------------------------ teaser poster */
+const POSTER_WIDTH = 1080;
+const BADGE_WIDTH = 360;
+const BADGE_X = (POSTER_WIDTH - BADGE_WIDTH) / 2;
+
 function Poster({ variant, product = "speaker", headline, subhead, date }) {
   const uid = useId().replace(/:/g, "");
   const t = THEMES[variant] || THEMES.orange;
@@ -169,13 +173,13 @@ function Poster({ variant, product = "speaker", headline, subhead, date }) {
 
       {isWatch ? <Watch /> : <Speaker bid={bid} did={did} accent={t.accent} />}
 
-      <g transform="translate(640 1030)">
-        <rect width="360" height="44" rx="10" fill="#000" fillOpacity="0.45" />
-        <text x="180" y="30" textAnchor="middle" fontSize="22" letterSpacing="4" fill={t.badgeText}>
+      <g transform={`translate(${BADGE_X} 1030)`}>
+        <rect width={BADGE_WIDTH} height="44" rx="10" fill="#000" fillOpacity="0.45" />
+        <text x={BADGE_WIDTH / 2} y="30" textAnchor="middle" fontSize="22" letterSpacing="4" fill={t.badgeText}>
           LAUNCH DATE
         </text>
-        <rect y="44" width="360" height="92" rx="14" fill={t.badgeText} />
-        <text x="180" y="108" textAnchor="middle" fontSize="50" fontWeight="800" fill="#1a1a1a">
+        <rect y="44" width={BADGE_WIDTH} height="92" rx="14" fill={t.badgeText} />
+        <text x={BADGE_WIDTH / 2} y="108" textAnchor="middle" fontSize="50" fontWeight="800" fill="#1a1a1a">
           {badgeDate}
         </text>
       </g>

@@ -39,7 +39,7 @@ V2I Teaser Studio is a web application that converts a product video into a prod
 ## Project Structure
 
 ```text
-v2i code/
+v2image/
 ├── backend/
 │   ├── app/
 │   │   ├── api/routes/       # API route handlers
@@ -86,7 +86,7 @@ The first product-isolation run downloads the BiRefNet model from Hugging Face. 
 Open a terminal in the project directory:
 
 ```powershell
-cd "v2i code\backend"
+cd "backend"
 ```
 
 Create your local environment file from the example:
@@ -99,7 +99,6 @@ Edit `backend/.env` and set the values for your environment. At minimum, configu
 
 - `SECRET_KEY` — use a long, random secret (at least 32 characters)
 - `DATABASE_URL` — PostgreSQL async connection URL
-- `REDIS_URL` — Redis connection URL
 - `CELERY_BROKER_URL` — Celery broker URL
 - `CELERY_RESULT_BACKEND` — Celery result-backend URL
 - `CORS_ORIGINS` — frontend origins allowed to call the API
@@ -139,7 +138,7 @@ Make sure PostgreSQL and Redis are running and that the configured database exis
 ### 2. Install and start the backend
 
 ```powershell
-cd "v2i code\backend"
+cd "backend"
 
 py -m venv .venv
 .\.venv\Scripts\Activate.ps1
@@ -171,7 +170,7 @@ Backend endpoints and interactive API documentation:
 Open another terminal:
 
 ```powershell
-cd "v2i code\backend"
+cd "backend"
 .\.venv\Scripts\Activate.ps1
 
 celery -A app.tasks.celery_app.celery_app worker --loglevel=info --pool=solo
@@ -184,7 +183,7 @@ The `solo` pool is useful for local development on Windows. Keep Redis running; 
 Open another terminal:
 
 ```powershell
-cd "v2i code\frontend"
+cd "frontend"
 
 npm install
 npm run dev
@@ -231,7 +230,7 @@ For exact request and response schemas, use the interactive Swagger documentatio
 Build the frontend:
 
 ```powershell
-cd "v2i code\frontend"
+cd "frontend"
 npm install
 npm run build
 ```
@@ -254,7 +253,7 @@ For production deployment:
 Backend tests are located in `backend/tests/`. With the backend virtual environment activated, run:
 
 ```powershell
-cd "v2i code\backend"
+cd "backend"
 pytest
 ```
 

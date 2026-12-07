@@ -27,18 +27,32 @@ function avatarUrl(photo) {
   return cache.get(photo);
 }
 
-export default function Avatar({ user, size = 38, className = "" }) {
+function remoteAvatarUrl(user, loadPhoto) {
+  const key = `user:${user.id}:${user.profile_photo}`;
+  if (!cache.has(key)) {
+    const request = loadPhoto(user)
+      .then((blob) => URL.createObjectURL(blob))
+      .catch((error) => {
+        cache.delete(key);
+        throw error;
+      });
+    cache.set(key, request);
+  }
+  return cache.get(key);
+}
+
+export default function Avatar({ user, size = 38, className = "", loadPhoto }) {
   const [src, setSrc] = useState(null);
   const photo = user?.profile_photo;
 
   useEffect(() => {
     if (!photo) { setSrc(null); return undefined; }
     let active = true;
-    avatarUrl(photo)
+    (loadPhoto ? remoteAvatarUrl(user, loadPhoto) : avatarUrl(photo))
       .then((url) => { if (active) setSrc(url); })
       .catch(() => { if (active) setSrc(null); });
     return () => { active = false; };
-  }, [photo]);
+  }, [photo, user?.id, loadPhoto]);
 
   return (
     <span

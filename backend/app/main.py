@@ -9,6 +9,11 @@ from pydantic import ValidationError
 from app.core.config import settings
 from app.api.routes.auth import router as auth_router
 from app.api.routes.users import router as users_router
+from app.api.routes.admin_users import router as admin_users_router
+from app.api.routes.admin_storage import router as admin_storage_router
+from app.api.routes.admin_jobs import router as admin_jobs_router
+from app.api.routes.admin_analytics import router as admin_analytics_router
+from app.api.routes.admin_audit import router as admin_audit_router
 from app.api.routes.projects import router as projects_router
 from app.api.routes.videos import router as videos_router
 from app.api.routes.frames import router as frames_router
@@ -39,6 +44,11 @@ app.add_middleware(
 
 app.include_router(auth_router, prefix=settings.api_v1_prefix)
 app.include_router(users_router, prefix=settings.api_v1_prefix)
+app.include_router(admin_users_router, prefix=settings.api_v1_prefix)
+app.include_router(admin_storage_router, prefix=settings.api_v1_prefix)
+app.include_router(admin_jobs_router, prefix=settings.api_v1_prefix)
+app.include_router(admin_analytics_router, prefix=settings.api_v1_prefix)
+app.include_router(admin_audit_router, prefix=settings.api_v1_prefix)
 app.include_router(projects_router, prefix=settings.api_v1_prefix)
 app.include_router(videos_router, prefix=settings.api_v1_prefix)
 app.include_router(frames_router, prefix=settings.api_v1_prefix)

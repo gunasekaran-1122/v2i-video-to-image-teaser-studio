@@ -1,6 +1,14 @@
 import { Link } from "react-router-dom";
 
-const CLS = { completed: "ok", failed: "err", processing: "go", running: "go", extracted: "go" };
+const CLS = {
+  completed: "ok",
+  failed: "err",
+  processing: "go",
+  running: "go",
+  extracted: "go",
+  cancelled: "warn",
+  queued: "queue",
+};
 export const StatusPill = ({ status }) => <span className={`pill ${CLS[status] || ""}`}>{status}</span>;
 
 export const ErrorBox = ({ error }) => (error ? <div className="err-box" role="alert">{error.message || String(error)}</div> : null);

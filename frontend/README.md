@@ -33,7 +33,7 @@ Serve `dist/` from any static host. If it is on a different origin from the API,
 
 | UI | Calls |
 |---|---|
-| Create account | `POST /auth/register`, then `POST /auth/login` |
+| Create account | `POST /auth/register`, then `POST /auth/verify-otp` (the account is created only after the code is verified) |
 | Session | bearer access token; on 401 one automatic `POST /auth/refresh`, then retry; sign out calls `POST /auth/logout` |
 | Projects | `GET/POST/DELETE /projects`, `GET /projects/{id}` |
 | Upload | `POST /videos/upload` (multipart `project_id` + `file`) |
@@ -46,7 +46,7 @@ Validation matches the backend: colours `#RRGGBB`, date `YYYY-MM-DD`, Indian mob
 
 ## Colours
 
-The interface palette is fixed (from the design reference): `#E4E4E4`, `#403734`, `#FE8A01`, `#38322F`, `#111111` (see `src/styles.css` and `BRAND` in `src/util.js`).
+The interface palette is fixed (from the design reference): `#E4E4E4`, `#403734`, `#FE8A01`, `#38322F`, `#111111` (see `src/styles.css` and `src/util.js`).
 The teaser colours are chosen by the user in a swatch palette (11 presets plus any custom colour or typed hex).
 
 ## Notes and limitations
@@ -62,6 +62,6 @@ The teaser colours are chosen by the user in a swatch palette (11 presets plus a
 src/api.js            API client (token, refresh, errors)
 src/auth.jsx          sign in / register / sign out context
 src/util.js           validators, colour helpers, polling hook, brand palette
-src/components/       Layout, TeaserForm, PaletteField, ShapeArt, CopyPalette, TeaserPreview, ui
+src/components/       Layout, TeaserForm, PaletteField, ShapeArt, TeaserPreview, ui
 src/pages/            Login, Projects, ProjectDetail, Videos, VideoDetail, Teasers, GenerationView, Jobs
 ```
