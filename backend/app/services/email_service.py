@@ -4,6 +4,7 @@ import ssl
 from email.message import EmailMessage
 from email.utils import formataddr
 from urllib.parse import quote
+import logging
 
 from app.core.config import Settings, settings as default_settings
 from app.services.brand_assets import logo_png
@@ -13,6 +14,8 @@ from app.services.email_templates import (
     verification_otp_email_html,
     verification_otp_email_text,
 )
+
+logger = logging.getLogger(__name__)
 
 
 class EmailDeliveryError(Exception):
@@ -145,6 +148,12 @@ class EmailService:
                 )
             server.send_message(message)
         except (smtplib.SMTPException, OSError, ssl.SSLError) as exc:
+            logger.exception(
+                "SMTP delivery failed. Host=%s Port=%s Sender=%s",
+                self.config.smtp_host,
+                self.config.smtp_port,
+                self.config.smtp_from_email,
+            )
             raise EmailDeliveryError(
                 "The email could not be delivered. Please try again later."
             ) from exc
