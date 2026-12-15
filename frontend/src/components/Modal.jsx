@@ -1,6 +1,6 @@
 import { useEffect } from "react";
 
-export default function Modal({ title, onClose, children, footer, wide = false }) {
+export default function Modal({ title, onClose, children, footer, wide = false, media = false }) {
   useEffect(() => {
     const onKey = (event) => {
       if (event.key === "Escape") onClose();
@@ -18,7 +18,7 @@ export default function Modal({ title, onClose, children, footer, wide = false }
       }}
     >
       <div
-        className={`modal ${wide ? "modal-wide" : ""}`.trim()}
+        className={`modal ${wide ? "modal-wide" : ""} ${media ? "modal-media" : ""}`.trim()}
         role="dialog"
         aria-modal="true"
         aria-labelledby="modal-title"

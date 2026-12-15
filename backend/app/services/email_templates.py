@@ -177,6 +177,74 @@ def verification_otp_email_text(
     )
 
 
+def password_reset_otp_email_html(
+    full_name: str,
+    code: str,
+    expires_minutes: int,
+) -> str:
+    content = f"""
+      <h1 style="margin:6px 0 12px;font-size:28px;line-height:1.25;font-weight:800;
+                 letter-spacing:-0.6px;color:{BRAND_NAVY};">Reset your password</h1>
+      <p style="margin:0 0 14px;font-size:15px;line-height:1.7;color:{BRAND_INK};">
+        Hi {escape(full_name)},
+      </p>
+      <p style="margin:0 0 18px;font-size:15px;line-height:1.7;color:{BRAND_INK};">
+        We received a request to reset the password for your V2I Teaser Studio account.
+        Enter this one-time code on the password reset page to choose a new password.
+      </p>
+      <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"
+             style="margin:8px 0 22px;background:#FFF7ED;border:1px solid #FED7AA;border-radius:14px;">
+        <tr>
+          <td align="center" style="padding:22px 16px;font-family:'Segoe UI',Arial,sans-serif;">
+            <div style="margin:0 0 6px;font-size:12px;font-weight:700;letter-spacing:1.4px;
+                        text-transform:uppercase;color:#9A3412;">Your password reset code</div>
+            <div style="font-size:38px;line-height:1.1;font-weight:800;letter-spacing:10px;
+                        color:{BRAND_NAVY};font-family:'Courier New',Courier,monospace;">{escape(code)}</div>
+          </td>
+        </tr>
+      </table>
+      <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"
+             style="margin:0 0 20px;background:#F8FAFC;border:1px solid {BRAND_BORDER};border-radius:12px;">
+        <tr>
+          <td style="padding:14px 16px;font-family:'Segoe UI',Arial,sans-serif;font-size:13px;
+                     line-height:1.65;color:{BRAND_MUTED};">
+            This code expires in <strong style="color:{BRAND_INK};">{expires_minutes} minutes</strong>
+            and can be used only once. If it expires, request a new code from the password reset page.
+          </td>
+        </tr>
+      </table>
+      <p style="margin:0;font-size:12px;line-height:1.6;color:{BRAND_MUTED};">
+        If you did not request a password reset, you can ignore this email. Your password
+        will not change unless you enter this code and set a new one.
+      </p>
+    """
+    return _base(
+        "Reset your V2I Teaser Studio password",
+        "Use your one-time code to reset your V2I Teaser Studio password.",
+        content,
+        "You received this email because a password reset was requested for this address.",
+    )
+
+
+def password_reset_otp_email_text(
+    full_name: str,
+    code: str,
+    expires_minutes: int,
+) -> str:
+    return (
+        f"Hi {full_name},\n\n"
+        "We received a request to reset the password for your V2I Teaser Studio "
+        "account.\n\n"
+        f"Your password reset code is: {code}\n\n"
+        "Enter it on the password reset page to choose a new password.\n\n"
+        f"This code expires in {expires_minutes} minutes and can be used only once. "
+        "If it expires, request a new code from the password reset page.\n\n"
+        "If you did not request a password reset, you can ignore this email. Your "
+        "password will not change unless you enter this code and set a new one.\n\n"
+        "V2I Teaser Studio\n"
+    )
+
+
 def password_reset_email_html(
     full_name: str,
     reset_url: str,

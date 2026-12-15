@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { api } from "../api";
 import { Crumbs, ErrorBox, Progress, StatusPill } from "../components/ui.jsx";
-import { badgeDate, usePoll } from "../util";
+import { badgeDate, fmtDMY, usePoll } from "../util";
 
 const done = (g) => g.status === "completed" || g.status === "failed";
 
@@ -42,7 +42,7 @@ export default function GenerationView() {
   if (!g) return <><ErrorBox error={error} />{!error && <p className="mut">Loading…</p>}</>;
   return (
     <>
-      <Crumbs items={[["Teasers", "/teasers"], [g.launch_date]]} />
+      <Crumbs items={[["Teasers", "/teasers"], [fmtDMY(g.launch_date)]]} />
       <div className="top"><h1>{completed ? "Your teaser is ready" : g.status === "failed" ? "Teaser failed" : "Generating your teaser…"}</h1><StatusPill status={g.status} /></div>
       {!done(g) && <div className="card"><Progress value={g.progress_percentage} /><p className="mut">{g.progress_percentage}% · {g.metadata_json?.stage || g.status}</p></div>}
       {g.error_message && <ErrorBox error={new Error(g.error_message)} />}

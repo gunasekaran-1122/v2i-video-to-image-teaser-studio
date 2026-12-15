@@ -13,9 +13,10 @@ from app.models.user import User
 from app.repositories.resource_repository import ResourceRepository
 from app.schemas.generation import GenerationCreate, GenerationResponse
 from app.services.product_isolation_service import ProductIsolationService
+from app.services.resource_cleanup_service import ResourceCleanupService
 from app.services.storage_service import StorageError, StorageService
 from app.tasks.generation_tasks import generate_teaser
-from app.services.image_composition_service import HEADING, SUBHEADING
+from app.services.image_composition_service import HEADING, SUBHEADING, TEMPLATE_VERSION
 
 router = APIRouter(tags=["generations"])
 logger = logging.getLogger(__name__)
@@ -76,7 +77,7 @@ async def create_generation(
         status="queued",
         progress_percentage=0,
         metadata_json={
-            "template": "minimal_launch_teaser_v1",
+            "template": TEMPLATE_VERSION,
             "stage": "queued",
             "heading": heading,
             "subheading": subheading,
@@ -153,5 +154,8 @@ async def delete_generation(
     generation = await ResourceRepository(db).get_generation(generation_id, current_user.id)
     if generation is None:
         raise HTTPException(status_code=404, detail="Generation not found")
+    cleanup = ResourceCleanupService(db)
+    keys = await cleanup.generation_keys(generation)
     await db.delete(generation)
     await db.commit()
+    await cleanup.delete_files(keys)

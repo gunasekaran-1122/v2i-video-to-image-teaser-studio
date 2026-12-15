@@ -1,18 +1,20 @@
 import { createContext, useContext, useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { api, hasTokens, setTokens } from "./api";
+import { beginDemo, endDemo, getDemoUser, isDemo } from "./demo.js";
 
 const Ctx = createContext(null);
 export const useAuth = () => useContext(Ctx);
 
 export function AuthProvider({ children }) {
   const navigate = useNavigate();
-  const [user, setUser] = useState(null);
-  const [ready, setReady] = useState(!hasTokens());
+  const [demo, setDemo] = useState(() => isDemo());
+  const [user, setUser] = useState(() => (isDemo() ? getDemoUser() : null));
+  const [ready, setReady] = useState(() => (isDemo() ? true : !hasTokens()));
 
   useEffect(() => {
     let active = true;
-    if (hasTokens()) {
+    if (!isDemo() && hasTokens()) {
       api.me()
         .then((profile) => { if (active) setUser(profile); })
         .catch(() => { setTokens(null); if (active) setUser(null); })
@@ -44,7 +46,25 @@ export function AuthProvider({ children }) {
     return profile;
   };
 
+  // Opens a sandboxed, browser-only workspace with sample projects, videos and
+  // teasers. No account is created and no request reaches the real API.
+  const startDemo = () => {
+    setTokens(null);
+    beginDemo();
+    setDemo(true);
+    setUser(getDemoUser());
+    setReady(true);
+  };
+
   const logout = async () => {
+    if (demo) {
+      endDemo();
+      setDemo(false);
+      setUser(null);
+      navigate("/", { replace: true });
+      window.scrollTo({ top: 0 });
+      return;
+    }
     await api.logout();
     setTokens(null);
     setUser(null);
@@ -52,7 +72,7 @@ export function AuthProvider({ children }) {
   };
 
   return (
-    <Ctx.Provider value={{ user, ready, login, register, refreshUser, logout }}>
+    <Ctx.Provider value={{ user, ready, demo, login, register, refreshUser, startDemo, logout }}>
       {children}
     </Ctx.Provider>
   );

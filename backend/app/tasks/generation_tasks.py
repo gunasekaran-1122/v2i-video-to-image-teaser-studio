@@ -4,9 +4,12 @@ import uuid
 from datetime import datetime, timezone
 from time import perf_counter
 
+from sqlalchemy import delete
+
 from app.db.database import AsyncSessionLocal
 from app.models.image import Image
 from app.repositories.resource_repository import ResourceRepository
+from app.services.resource_cleanup_service import ResourceCleanupService
 from app.services.image_composition_service import (
     HEADING,
     SUBHEADING,
@@ -38,7 +41,15 @@ def generate_teaser(generation_id: str, owner_id: str, job_id: str) -> str:
                     generation_id,
                 )
                 return
-            
+
+            # Make retries idempotent: remove teaser images and files left by a
+            # previous attempt before rendering the current one.
+            cleanup = ResourceCleanupService(db)
+            stale_keys = await cleanup.generation_keys(generation)
+            await db.execute(delete(Image).where(Image.generation_id == generation.id))
+            await db.commit()
+            await cleanup.delete_files(stale_keys)
+
             saved = generation.metadata_json or {}
             heading = saved.get("heading") or HEADING
             subheading = saved.get("subheading") or SUBHEADING
@@ -50,6 +61,7 @@ def generate_teaser(generation_id: str, owner_id: str, job_id: str) -> str:
 
             generation.status = "processing"
             generation.progress_percentage = 10
+            generation.error_message = None
             generation.metadata_json = {
                 "template": TEMPLATE_VERSION,
                 "stage": "preparing_product",
@@ -57,7 +69,9 @@ def generate_teaser(generation_id: str, owner_id: str, job_id: str) -> str:
             }
             job.status = "running"
             job.progress_percentage = 10
+            job.error_message = None
             job.started_at = datetime.now(timezone.utc)
+            job.completed_at = None
             await db.commit()
 
             try:

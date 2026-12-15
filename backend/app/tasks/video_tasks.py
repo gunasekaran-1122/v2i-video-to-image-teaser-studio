@@ -1,10 +1,15 @@
 import uuid
 from datetime import datetime, timezone
 
+from sqlalchemy import delete
+
 from app.db.database import AsyncSessionLocal
+from app.models.frame import Frame
+from app.models.product import Product
 from app.repositories.resource_repository import ResourceRepository
 from app.services.frame_service import FrameService
 from app.services.product_isolation_service import ProductIsolationService
+from app.services.resource_cleanup_service import ResourceCleanupService
 from app.services.storage_service import StorageService
 from app.tasks.async_runner import run_async_task
 from app.tasks.celery_app import celery_app
@@ -19,11 +24,25 @@ def process_video(self, video_id: str, owner_id: str, job_id: str) -> str:
             job = await repository.get_job(uuid.UUID(job_id), uuid.UUID(owner_id))
             if video is None or job is None:
                 return
+
+            # A Celery retry or an admin retry may start with artifacts from the
+            # previous attempt. Clear them so frames/products are never
+            # duplicated and the unique product row can be inserted again.
+            cleanup = ResourceCleanupService(db)
+            stale_keys = await cleanup.video_derived_keys(video.id)
+            await db.execute(delete(Frame).where(Frame.video_id == video.id))
+            await db.execute(delete(Product).where(Product.video_id == video.id))
+            await db.commit()
+            await cleanup.delete_files(stale_keys)
+
             video.status = "processing"
             video.progress_percentage = 10
+            video.error_message = None
             job.status = "running"
             job.progress_percentage = 10
+            job.error_message = None
             job.started_at = datetime.now(timezone.utc)
+            job.completed_at = None
             await db.commit()
 
             try:
@@ -45,7 +64,6 @@ def process_video(self, video_id: str, owner_id: str, job_id: str) -> str:
                 await db.commit()
                 isolation = ProductIsolationService().isolate(source, output)
 
-                from app.models.product import Product
                 product = Product(
                     video_id=video.id,
                     owner_id=video.owner_id,

@@ -642,7 +642,7 @@ class AuthService:
 
         try:
             otp_code = await self._issue_password_reset_otp(user)
-            await self.email_service.send_verification_otp_email(
+            await self.email_service.send_password_reset_otp_email(
                 user.email,
                 user.full_name,
                 otp_code,

@@ -6,7 +6,13 @@ import ShapeArt from "./ShapeArt.jsx";
 import { ErrorBox } from "./ui.jsx";
 import TeaserPreview from "./TeaserPreview.jsx";
 
-const inDays = (n) => new Date(Date.now() + n * 864e5).toISOString().slice(0, 10);
+const inDays = (n) => {
+  const date = new Date();
+  date.setDate(date.getDate() + n);
+  const month = String(date.getMonth() + 1).padStart(2, "0");
+  const day = String(date.getDate()).padStart(2, "0");
+  return `${date.getFullYear()}-${month}-${day}`;
+};
 
 export default function TeaserForm({ videoId, prefill, onCreated }) {
   const [f, setF] = useState({

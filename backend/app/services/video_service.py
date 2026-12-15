@@ -1,6 +1,7 @@
 import asyncio
 import uuid
 import logging
+from datetime import datetime, timezone
 
 from fastapi import UploadFile
 from sqlalchemy import select
@@ -24,6 +25,10 @@ class VideoNotFoundError(Exception):
 
 class UploadLimitExceededError(Exception):
     pass
+
+
+class VideoQueueError(Exception):
+    """The upload succeeded but the background job could not be queued."""
 
 
 class VideoService:
@@ -106,7 +111,17 @@ class VideoService:
         try:
             result = process_video.delay(str(video.id), str(owner_id), str(job.id))
             job.task_id = result.id
-        except Exception:
-            logger.error("Could not enqueue video processing job %s", job.id)
+        except Exception as exc:
+            logger.exception("Could not enqueue video processing job %s", job.id)
+            video.status = "failed"
+            video.error_message = "Background processing could not be queued"
+            job.status = "failed"
+            job.error_message = "Background processing could not be queued"
+            job.completed_at = datetime.now(timezone.utc)
+            await self.db.commit()
+            raise VideoQueueError(
+                "The video was uploaded, but processing could not be queued. "
+                "Check that Redis and the Celery worker are running."
+            ) from exc
         await self.db.commit()
         return video

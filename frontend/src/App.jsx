@@ -1,4 +1,5 @@
-import { Navigate, Route, Routes } from "react-router-dom";
+import { useEffect, useRef } from "react";
+import { Navigate, Route, Routes, useNavigate } from "react-router-dom";
 import { useAuth } from "./auth.jsx";
 import Layout from "./components/Layout.jsx";
 import Login from "./pages/Login.jsx";
@@ -21,6 +22,27 @@ import AdminAnalytics from "./pages/AdminAnalytics.jsx";
 import RequireAdmin from "./components/RequireAdmin.jsx";
 import LandingPage from "./pages/LandingPage.jsx";
 
+// Visiting /demo starts a fresh sandbox and drops the visitor on the dashboard.
+// Signed-in accounts are sent to their workspace instead of being signed out.
+function DemoEntry() {
+  const { user, startDemo } = useAuth();
+  const navigate = useNavigate();
+  const started = useRef(false);
+
+  useEffect(() => {
+    if (user) {
+      navigate("/", { replace: true });
+      return;
+    }
+    if (started.current) return;
+    started.current = true;
+    startDemo();
+    navigate("/", { replace: true });
+  }, [user, startDemo, navigate]);
+
+  return <p className="center-note">Preparing your demo…</p>;
+}
+
 export default function App() {
   const { user, ready } = useAuth();
   if (!ready) return <p className="center-note">Loading…</p>;
@@ -30,6 +52,7 @@ export default function App() {
       <Route path="/register" element={user ? <Navigate to="/" replace /> : <Register />} />
       <Route path="/forgot-password" element={<ForgotPassword />} />
       <Route path="/reset-password" element={<ResetPassword />} />
+      <Route path="/demo" element={<DemoEntry />} />
       <Route path="/" element={user ? <Layout /> : <LandingPage />}>
         <Route index element={<Dashboard />} />
       </Route>

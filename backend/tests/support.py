@@ -33,6 +33,7 @@ class FakeEmailService:
 
     def __init__(self) -> None:
         self.verification_emails: list[SentOtpEmail] = []
+        self.reset_otp_emails: list[SentOtpEmail] = []
         self.reset_emails: list[SentEmail] = []
         self.fail = False
 
@@ -42,6 +43,13 @@ class FakeEmailService:
         if self.fail:
             raise EmailDeliveryError("simulated delivery failure")
         self.verification_emails.append(SentOtpEmail(to_email, full_name, code))
+
+    async def send_password_reset_otp_email(
+        self, to_email: str, full_name: str, code: str
+    ) -> None:
+        if self.fail:
+            raise EmailDeliveryError("simulated delivery failure")
+        self.reset_otp_emails.append(SentOtpEmail(to_email, full_name, code))
 
     async def send_password_reset_email(
         self, to_email: str, full_name: str, token: str
@@ -55,6 +63,12 @@ class FakeEmailService:
             if sent.to == email:
                 return sent.code
         raise AssertionError(f"No verification email was sent to {email}")
+
+    def reset_code(self, email: str) -> str:
+        for sent in reversed(self.reset_otp_emails):
+            if sent.to == email:
+                return sent.code
+        raise AssertionError(f"No password reset code was sent to {email}")
 
     def reset_token(self, email: str) -> str:
         for sent in reversed(self.reset_emails):

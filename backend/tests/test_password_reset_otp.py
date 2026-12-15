@@ -54,7 +54,7 @@ async def test_password_reset_otp_end_to_end(
         )
         assert requested.status_code == 200
 
-        code = fake_email_service.verification_code(email)
+        code = fake_email_service.reset_code(email)
 
         # A wrong code is rejected but does not consume the valid one.
         wrong = await client.post(

@@ -150,7 +150,6 @@ class ImageCompositionService:
             secondary_rgb,
             primary_rgb,
             accent_rgb,
-            right_margin=354,
             top=1030,
         )
         self._draw_contact_row(
@@ -160,10 +159,6 @@ class ImageCompositionService:
             text_color,
             accent_rgb,
             center_y=1268,
-        )
-        self._draw_headings(
-            background, text_color, accent_rgb,
-            heading or HEADING, subheading or SUBHEADING,
         )
 
         output_path.parent.mkdir(parents=True, exist_ok=True)
@@ -380,11 +375,11 @@ class ImageCompositionService:
         primary: RGB,
         accent: RGB,
         *,
-        right_margin: int,
         top: int,
     ) -> None:
         badge_width, badge_height, header_height, radius = 372, 176, 58, 26
-        left = background.width - right_margin - badge_width
+        # Centred under the product, matching the live preview.
+        left = (background.width - badge_width) // 2
         box = (left, top, left + badge_width, top + badge_height)
 
         # Outer glow in the secondary colour.

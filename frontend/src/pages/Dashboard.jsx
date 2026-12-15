@@ -3,7 +3,7 @@ import { Link } from "react-router-dom";
 import { api } from "../api";
 import { useAuth } from "../auth.jsx";
 import { ErrorBox, Progress, StatusPill } from "../components/ui.jsx";
-import { badgeDate, fmtDate, usePoll } from "../util";
+import { fmtDate, fmtDMY, usePoll } from "../util";
 
 const isDone = (x) => x.status === "completed" || x.status === "failed";
 const newest = (a, b) => new Date(b.created_at) - new Date(a.created_at);
@@ -79,11 +79,11 @@ export default function Dashboard() {
                   <td style={{ minWidth: 140 }}><Progress value={v.progress_percentage} /></td><td>{v.progress_percentage}%</td><td><StatusPill status={v.status} /></td></tr>
               ))}
               {activeGens.map((g) => (
-                <tr key={g.id}><td><Link to={`/teasers/${g.id}`}>Teaser · {g.launch_date}</Link><div className="mut small">Generating</div></td>
+                <tr key={g.id}><td><Link to={`/teasers/${g.id}`}>Teaser · {fmtDMY(g.launch_date)}</Link><div className="mut small">Generating</div></td>
                   <td style={{ minWidth: 140 }}><Progress value={g.progress_percentage} /></td><td>{g.progress_percentage}%</td><td><StatusPill status={g.status} /></td></tr>
               ))}
               {failed.map((x) => (
-                <tr key={x.id}><td><Link to={x.original_name ? `/videos/${x.id}` : `/teasers/${x.id}`}>{x.original_name || `Teaser · ${x.launch_date}`}</Link><div className="mut small">{x.error_message || "Failed"}</div></td>
+                <tr key={x.id}><td><Link to={x.original_name ? `/videos/${x.id}` : `/teasers/${x.id}`}>{x.original_name || `Teaser · ${fmtDMY(x.launch_date)}`}</Link><div className="mut small">{x.error_message || "Failed"}</div></td>
                   <td /><td /><td><StatusPill status="failed" /></td></tr>
               ))}
             </tbody></table>
@@ -98,7 +98,7 @@ export default function Dashboard() {
             {[...generations].sort(newest).slice(0, 5).map((g) => (
               <Link key={g.id} to={`/teasers/${g.id}`} className="card thumbcard">
                 <Thumb g={g} />
-                <div className="thumbmeta"><b>{badgeDate(g.launch_date)}</b><StatusPill status={g.status} /></div>
+                <div className="thumbmeta"><b>{fmtDMY(g.launch_date)}</b><StatusPill status={g.status} /></div>
               </Link>
             ))}
           </div>

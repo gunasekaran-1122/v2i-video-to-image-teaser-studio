@@ -9,6 +9,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.core.config import settings
 from app.models.frame import Frame
 from app.models.image import Image
+from app.models.pending_registration import PendingRegistration
 from app.models.product import Product
 from app.models.user import User
 from app.models.video import Video
@@ -54,6 +55,13 @@ class AdminStorageService:
             keys.update(key for key in result.scalars().all() if key)
         result = await self.db.execute(
             select(User.profile_photo).where(User.profile_photo.is_not(None))
+        )
+        keys.update(key for key in result.scalars().all() if key)
+        # A staged sign-up owns its photo until the emailed code is verified.
+        result = await self.db.execute(
+            select(PendingRegistration.profile_photo).where(
+                PendingRegistration.profile_photo.is_not(None)
+            )
         )
         keys.update(key for key in result.scalars().all() if key)
         return keys

@@ -570,12 +570,20 @@ async def test_real_smtp_delivery_contains_branded_html(smtp_server) -> None:
         "Test Recipient",
         "reset-raw-token",
     )
+    await service.send_password_reset_otp_email(
+        "recipient@example.com",
+        "Test Recipient",
+        "731904",
+    )
 
-    assert len(smtp_server.messages) == 2
+    assert len(smtp_server.messages) == 3
     verification = BytesParser(policy=policy.default).parsebytes(
         smtp_server.messages[0]
     )
     reset = BytesParser(policy=policy.default).parsebytes(smtp_server.messages[1])
+    reset_otp = BytesParser(policy=policy.default).parsebytes(
+        smtp_server.messages[2]
+    )
 
     verify_html = verification.get_body(preferencelist=("html",)).get_content()
     verify_text = verification.get_body(preferencelist=("plain",)).get_content()
@@ -600,6 +608,16 @@ async def test_real_smtp_delivery_contains_branded_html(smtp_server) -> None:
     assert "Reset Password" in reset_html
     assert "Security notice" in reset_html
     assert any(part.get_content_type() == "image/png" for part in reset.walk())
+
+    otp_html = reset_otp.get_body(preferencelist=("html",)).get_content()
+    otp_text = reset_otp.get_body(preferencelist=("plain",)).get_content()
+    assert reset_otp["Subject"] == "Reset your V2I Teaser Studio password"
+    assert "731904" in otp_html
+    assert "731904" in otp_text
+    assert "password reset code" in otp_html.lower()
+    assert "verification code" not in otp_html.lower()
+    assert "expires in" in otp_html
+    assert any(part.get_content_type() == "image/png" for part in reset_otp.walk())
 
 
 @pytest.mark.asyncio

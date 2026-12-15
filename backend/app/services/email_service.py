@@ -1,11 +1,8 @@
-
 import asyncio
-import base64
-import json
-import logging
+import smtplib
+import ssl
+from email.message import EmailMessage
 from email.utils import formataddr
-from urllib.error import HTTPError, URLError
-from urllib.request import Request, urlopen
 from urllib.parse import quote
 
 from app.core.config import Settings, settings as default_settings
@@ -13,17 +10,15 @@ from app.services.brand_assets import logo_png
 from app.services.email_templates import (
     password_reset_email_html,
     password_reset_email_text,
+    password_reset_otp_email_html,
+    password_reset_otp_email_text,
     verification_otp_email_html,
     verification_otp_email_text,
 )
 
-logger = logging.getLogger(__name__)
-
-RESEND_API_URL = "https://api.resend.com/emails"
-
 
 class EmailDeliveryError(Exception):
-    """Raised when email delivery fails. Safe to expose to clients."""
+    """Raised when SMTP delivery fails. The message is safe for clients."""
 
 
 class EmailService:
@@ -32,15 +27,10 @@ class EmailService:
 
     @property
     def is_configured(self) -> bool:
-        return bool(
-            self.config.resend_api_key
-            and self.config.resend_from_email
-        )
+        return bool(self.config.smtp_host and self.config.smtp_from_email)
 
     def _frontend_url(self, path: str, token: str) -> str:
-        base = (
-            self.config.frontend_url or "http://localhost:5173"
-        ).rstrip("/")
+        base = (self.config.frontend_url or "http://localhost:5173").rstrip("/")
         return f"{base}{path}?token={quote(token, safe='')}"
 
     async def send_verification_otp_email(
@@ -50,10 +40,7 @@ class EmailService:
         code: str,
     ) -> None:
         if not self.is_configured:
-            raise EmailDeliveryError(
-                "Email delivery is not configured."
-            )
-
+            raise EmailDeliveryError("Email delivery is not configured.")
         html = verification_otp_email_html(
             full_name,
             to_email,
@@ -66,11 +53,36 @@ class EmailService:
             code,
             self.config.email_verification_otp_expire_minutes,
         )
-
         await asyncio.to_thread(
             self._send_sync,
             to_email,
             "Your V2I Teaser Studio verification code",
+            text,
+            html,
+        )
+
+    async def send_password_reset_otp_email(
+        self,
+        to_email: str,
+        full_name: str,
+        code: str,
+    ) -> None:
+        if not self.is_configured:
+            raise EmailDeliveryError("Email delivery is not configured.")
+        html = password_reset_otp_email_html(
+            full_name,
+            code,
+            self.config.email_verification_otp_expire_minutes,
+        )
+        text = password_reset_otp_email_text(
+            full_name,
+            code,
+            self.config.email_verification_otp_expire_minutes,
+        )
+        await asyncio.to_thread(
+            self._send_sync,
+            to_email,
+            "Reset your V2I Teaser Studio password",
             text,
             html,
         )
@@ -82,12 +94,8 @@ class EmailService:
         token: str,
     ) -> None:
         if not self.is_configured:
-            raise EmailDeliveryError(
-                "Email delivery is not configured."
-            )
-
+            raise EmailDeliveryError("Email delivery is not configured.")
         reset_url = self._frontend_url("/reset-password", token)
-
         html = password_reset_email_html(
             full_name,
             reset_url,
@@ -98,7 +106,6 @@ class EmailService:
             reset_url,
             self.config.password_reset_expire_minutes,
         )
-
         await asyncio.to_thread(
             self._send_sync,
             to_email,
@@ -107,96 +114,71 @@ class EmailService:
             html,
         )
 
-    def _send_sync(
+    def _build_message(
         self,
         to_email: str,
         subject: str,
         text: str,
         html: str,
-    ) -> None:
+    ) -> EmailMessage:
+        sender_name = (self.config.smtp_from_name or "V2I Teaser Studio").replace(
+            "\r", " "
+        ).replace("\n", " ")
+        from_email = (self.config.smtp_from_email or "").strip()
+        message = EmailMessage()
+        message["Subject"] = subject
+        message["From"] = formataddr((sender_name, from_email))
+        message["To"] = to_email
+        message.set_content(text)
+        message.add_alternative(html, subtype="html")
+
+        html_part = message.get_payload()[1]
+        html_part.add_related(
+            logo_png(),
+            maintype="image",
+            subtype="png",
+            cid="brand-logo",
+            filename="v2i-teaser-studio.png",
+        )
+        return message
+
+    def _send_sync(self, to_email: str, subject: str, text: str, html: str) -> None:
         if not self.is_configured:
-            raise EmailDeliveryError(
-                "Email delivery is not configured."
-            )
-
-        sender_name = (
-            self.config.resend_from_name or "V2I Teaser Studio"
-        ).replace("\r", " ").replace("\n", " ")
-
-        sender_email = self.config.resend_from_email.strip()
-
+            raise EmailDeliveryError("Email delivery is not configured.")
+        message = self._build_message(to_email, subject, text, html)
+        context = ssl.create_default_context()
+        server: smtplib.SMTP | None = None
         try:
-            logo_base64 = base64.b64encode(
-                logo_png()
-            ).decode("ascii")
-
-            payload = {
-                "from": formataddr((sender_name, sender_email)),
-                "to": [to_email],
-                "subject": subject,
-                "text": text,
-                "html": html,
-                "attachments": [
-                    {
-                        "filename": "v2i-teaser-studio.png",
-                        "content": logo_base64,
-                        "content_type": "image/png",
-                        "content_id": "brand-logo",
-                    }
-                ],
-            }
-
-            request = Request(
-                RESEND_API_URL,
-                data=json.dumps(payload).encode("utf-8"),
-                headers={
-                    "Authorization": (
-                        f"Bearer {self.config.resend_api_key}"
-                    ),
-                    "Content-Type": "application/json",
-                    "Accept": "application/json",
-                },
-                method="POST",
-            )
-
-            with urlopen(request, timeout=30) as response:
-                response_data = json.loads(
-                    response.read().decode("utf-8")
+            if self.config.smtp_port == 465:
+                server = smtplib.SMTP_SSL(
+                    self.config.smtp_host,
+                    self.config.smtp_port,
+                    timeout=25,
+                    context=context,
                 )
-
-            email_id = response_data.get("id")
-
-            if not email_id:
-                raise EmailDeliveryError(
-                    "Email provider did not confirm delivery."
+            else:
+                server = smtplib.SMTP(
+                    self.config.smtp_host,
+                    self.config.smtp_port,
+                    timeout=25,
                 )
-
-            logger.info(
-                "Email accepted by Resend. Email ID=%s",
-                email_id,
-            )
-
-        except HTTPError as exc:
-            error_body = exc.read().decode(
-                "utf-8", errors="replace"
-            )
-            logger.error(
-                "Resend API rejected email. HTTP status=%s Response=%s",
-                exc.code,
-                error_body[:2000],
-            )
+                server.ehlo()
+                if self.config.smtp_use_tls:
+                    server.starttls(context=context)
+                    server.ehlo()
+            if self.config.smtp_username:
+                server.login(
+                    self.config.smtp_username,
+                    self.config.smtp_password or "",
+                )
+            server.send_message(message)
+        except (smtplib.SMTPException, OSError, ssl.SSLError) as exc:
             raise EmailDeliveryError(
                 "The email could not be delivered. Please try again later."
             ) from exc
-
-        except (URLError, TimeoutError, OSError) as exc:
-            logger.exception("Resend API connection failed.")
-            raise EmailDeliveryError(
-                "The email could not be delivered. Please try again later."
-            ) from exc
-
-        except (ValueError, TypeError) as exc:
-            logger.exception("Invalid Resend API response or payload.")
-            raise EmailDeliveryError(
-                "The email could not be delivered. Please try again later."
-            ) from exc
+        finally:
+            if server is not None:
+                try:
+                    server.quit()
+                except (smtplib.SMTPException, OSError):
+                    pass

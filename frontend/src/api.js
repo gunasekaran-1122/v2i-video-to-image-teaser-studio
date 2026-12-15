@@ -1,4 +1,6 @@
 // Thin API client: bearer token, one automatic refresh on 401, readable errors.
+import { demoRequest, isDemo } from "./demo.js";
+
 const BASE = import.meta.env.VITE_API_BASE || "/api/v1";
 const KEY = "v2i_tokens";
 
@@ -78,6 +80,8 @@ function refresh() {
 }
 
 async function request(path, { method = "GET", json, form, auth = true, blob = false } = {}) {
+  // The demo is a self-contained browser backend; never call the real API.
+  if (isDemo()) return demoRequest(path, { method, json, form, blob });
   const send = () => {
     const headers = {};
     if (auth && tokens) headers.Authorization = `Bearer ${tokens.access_token}`;
@@ -215,6 +219,7 @@ export const api = {
   deleteProject: (id) => request(`/projects/${id}`, { method: "DELETE" }),
   videos: () => request("/videos"),
   video: (id) => request(`/videos/${id}`),
+  videoBlob: (id) => request(`/videos/${id}/file`, { blob: true }),
   uploadVideo: (projectId, file) => {
     const form = new FormData();
     form.append("project_id", projectId);

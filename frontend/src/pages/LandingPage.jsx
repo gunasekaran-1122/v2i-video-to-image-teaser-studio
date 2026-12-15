@@ -1,7 +1,8 @@
 import { useId, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import "../styles.css";
 import Brand from "../components/Brand.jsx";
+import { useAuth } from "../auth.jsx";
 
 /* ---------------------------------------------------------------- themes */
 const THEMES = {
@@ -356,10 +357,18 @@ const SWATCHES = [
 /* ------------------------------------------------------------- landing page */
 export default function LandingPage() {
   const [colour, setColour] = useState("orange");
+  const { startDemo } = useAuth();
+  const navigate = useNavigate();
 
   const scrollTo = (id) => {
     const el = document.getElementById(id);
     if (el) el.scrollIntoView({ behavior: "smooth" });
+  };
+
+  const openDemo = () => {
+    startDemo();
+    navigate("/", { replace: true });
+    window.scrollTo({ top: 0 });
   };
 
   return (
@@ -387,6 +396,11 @@ export default function LandingPage() {
               </Link>
             </li>
             <li>
+              <button type="button" className="landing-nav-link landing-nav-link-demo" onClick={openDemo}>
+                Try demo
+              </button>
+            </li>
+            <li>
               <Link className="landing-nav-link landing-nav-link-auth" to="/register">
                 Create account
               </Link>
@@ -408,6 +422,9 @@ export default function LandingPage() {
               your launch date and contact details.
             </p>
             <div className="landing-hero-ctas">
+              <button type="button" className="landing-btn landing-btn-demo" onClick={openDemo}>
+                Try demo
+              </button>
               <Link to="/register" className="landing-btn">
                 Make your first teaser
               </Link>
@@ -419,6 +436,7 @@ export default function LandingPage() {
                 See how it works
               </button>
             </div>
+            <p className="landing-demo-note">No sign-up needed for the demo.</p>
           </div>
 
           <div className="landing-hero-preview">
@@ -533,6 +551,9 @@ export default function LandingPage() {
               Create an account, upload a clip, and have a teaser to post today.
             </p>
             <div className="landing-final-ctas">
+              <button type="button" className="landing-btn landing-btn-demo" onClick={openDemo}>
+                Try demo
+              </button>
               <Link to="/register" className="landing-btn">
                 Create your account
               </Link>

@@ -84,10 +84,13 @@ def test_composition_keeps_primary_and_uses_brightened_secondary_badge(
         assert teaser.size == CANVAS_SIZE
         assert teaser.getpixel((0, 0)) == (21, 58, 98)
         assert teaser.getpixel((10, 10)) == (21, 58, 98)
-        # Lower part of the badge body is the (brightened) secondary colour.
-        left = CANVAS_SIZE[0] - 72 - 372
-        pixel = teaser.getpixel((left + 12, 1030 + 176 - 14))
-        assert all(abs(pixel[i] - badge_color[i]) <= 6 for i in range(3))
+        # The badge is centred under the product; its lower body is the
+        # (brightened) secondary colour on both sides of the centre line.
+        left = (CANVAS_SIZE[0] - 372) // 2
+        bottom = 1030 + 176 - 14
+        for x in (left + 12, CANVAS_SIZE[0] - left - 12):
+            pixel = teaser.getpixel((x, bottom))
+            assert all(abs(pixel[i] - badge_color[i]) <= 6 for i in range(3))
 
 
 def test_composition_glow_is_much_brighter_than_primary(tmp_path) -> None:

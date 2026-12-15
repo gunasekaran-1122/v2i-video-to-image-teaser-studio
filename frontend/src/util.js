@@ -28,6 +28,12 @@ export function badgeDate(iso) {
 }
 export const fmtDate = (s) => (s ? new Date(s).toLocaleString() : "");
 
+// Launch dates are shown as DD-MM-YYYY everywhere in the app.
+export function fmtDMY(iso) {
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso || "");
+  return match ? `${match[3]}-${match[2]}-${match[1]}` : iso || "";
+}
+
 export function fmtBytes(bytes) {
   if (bytes === null || bytes === undefined || Number.isNaN(Number(bytes))) return "—";
   const value = Math.max(0, Number(bytes));

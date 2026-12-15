@@ -6,6 +6,7 @@ from app.models.project import Project
 from app.models.user import User
 from app.repositories.project_repository import ProjectRepository
 from app.schemas.project import ProjectCreate, ProjectUpdate
+from app.services.resource_cleanup_service import ResourceCleanupService
 
 
 class ProjectNotFoundError(Exception):
@@ -66,5 +67,8 @@ class ProjectService:
         if project is None:
             raise ProjectNotFoundError
 
+        cleanup = ResourceCleanupService(self.db)
+        keys = await cleanup.project_keys(project.id)
         await self.repository.delete(project)
         await self.db.commit()
+        await cleanup.delete_files(keys)
